@@ -17,7 +17,9 @@ fn main() {
             break;
         }
         if command.starts_with("echo"){
-            println!("{} : command not found", &command[5..]);
+            println!("{}", &command[5..]);
+        }else{
+            println!("{}: command not found", command);
         }
 
     }
