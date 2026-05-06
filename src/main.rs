@@ -1,4 +1,4 @@
-#[allow(unused_imports)]
+#![allow(unused_imports)]
 use std::io::{self, Write};
 
 fn main() {
@@ -15,6 +15,9 @@ fn main() {
         command = command.trim().to_string();
         if command == "exit"{
             break;
+        }
+        if command.starts_with("echo"){
+            println!("{}",&command[5..]);
         }
 
         println!("{}: command not found",command);
