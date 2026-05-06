@@ -1,9 +1,10 @@
-#[allow(unused_imports)]
+#![allow(unused_imports)]
 use std::io::{self, Write};
 use std::env;
 use std::path::Path;
 use std::fs;
-use std::os::unix::fs::PermissionExt;
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
 
 fn main() {
     loop {
@@ -28,35 +29,34 @@ fn main() {
 
         if command.starts_with("echo ") {
             println!("{}", &command[5..].trim());
-        } 
-        else if command.starts_with("type ") {
+        }else if command.starts_with("type ") {
             let arg = command[5..].trim();
-            check_builtin(arg);
-        } 
-        else {
+            handle_cmd(arg);
+        }else {
             println!("{}: command not found", command);
         }
     }
 }
 
-fn check_builtin(arg: &str) {
+fn handle_cmd(arg: &str) {
     let builtins = ["echo", "type", "exit", "quit"];
 
     if builtins.contains(&arg) {
         println!("{} is a shell builtin", arg);
+        return;
     }
-    if let Ok(path_var) = env::var("PATH") {
-        for path in env::split_paths(&path_var) {
-            let full_path = path.join(arg);
 
-            if is_executable(&full_path) {
-                println!("{} is {}", arg, full_path.display());
+    let found_path = env::var("PATH").ok().and_then(|path_var| {
+        env::split_paths(&path_var)
+            .map(|path| path.join(arg))
+            .find(|full_path| is_executable(full_path))
+    });
 
-            }
-        }
-
+    if let Some(path) = found_path {
+        println!("{} is {}", arg, path.display());
+    } else {
+        println!("{}: not found", arg);
     }
-    println!("{}: not found", arg);
 }
 
 fn is_executable(path:&Path) -> bool{
