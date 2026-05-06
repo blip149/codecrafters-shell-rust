@@ -12,7 +12,7 @@ fn main() {
            eprintln!("Failed to read line");
            continue;
         }
-        command = command.trim();
+        command = command.trim().to_string();
         if command == "exit"{
             break;
         }
