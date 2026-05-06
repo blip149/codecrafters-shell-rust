@@ -1,4 +1,7 @@
+#[allow(unused_imports)]
 use std::io::{self, Write};
+use std::env;
+use std::path::Path;
 
 fn main() {
     loop {
@@ -16,6 +19,9 @@ fn main() {
 
         if command == "exit" || command == "quit" {
             break;
+        }
+        if command.is_empty(){
+            continue;
         }
 
         if command.starts_with("echo ") {
@@ -36,7 +42,33 @@ fn check_builtin(arg: &str) {
 
     if builtins.contains(&arg) {
         println!("{} is a shell builtin", arg);
-    } else {
-        println!("{}: not found", arg);
     }
+
+    if let Ok(path_var) = env::var("PATH"){
+        for path in env::split_paths(&path_var){
+            let full_path = path.join(arg);
+        
+            if is_executable(&full_path){
+                println!("{} is {} ", arg, full_path.display());
+            }
+        }
+    }
+    println!("{}: not found", arg);
+}
+
+fn is_executable(path:&Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        if let Ok(metadata) = fs::metadata(path) {
+            return metadata.permissions().mode() && 0o111 != 0;
+        }
+    }
+    #[cfg(windows)]
+    {
+        return true;
+    }
+
 }
