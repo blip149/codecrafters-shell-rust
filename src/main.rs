@@ -7,9 +7,17 @@ fn main() {
        io::stdout().flush().unwrap();
 
        let mut command = String::new();
-       io::stdin()
-          .read_line(&mut command)
-          .expect("Failed to read line");
-        println!("{}: command not found",command.trim());
+
+       if io::stdin().read_line(&mut command).is_err(){
+           eprintln!("Failed to read line");
+           continue;
+        }
+        command = command.trim();
+        if command == "exit"{
+            break;
+        }
+
+        println!("{}: command not found",command);
+
     }
 }
