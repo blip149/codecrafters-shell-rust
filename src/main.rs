@@ -2,6 +2,7 @@
 use std::io::{self, Write};
 use std::env;
 use std::path::Path;
+use std::fs;
 
 fn main() {
     loop {
@@ -64,6 +65,8 @@ fn is_executable(path:&Path) -> bool {
     {
         if let Ok(metadata) = fs::metadata(path) {
             return metadata.permissions().mode() && 0o111 != 0;
+        }else{
+            break;
         }
     }
     #[cfg(windows)]
