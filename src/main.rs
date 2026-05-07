@@ -5,6 +5,8 @@ use std::path::Path;
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
 
 static BUILTINS: &[&str] = &["echo", "type", "exit", "quit"];
 
@@ -55,6 +57,9 @@ fn exec(cmd: &str, args:&[&str]) -> std::io::Result<()> {
 
             if is_executable(&full_path) {
                 use std::process::Command;
+                #[cfg(unix)]
+                Command::new(&full_path).arg0(cmd).args(args).status()?;
+                #[cfg(windows)]
                 Command::new(&full_path).args(args).status()?;
                 return Ok(()); // Stop after running the first match
             }
