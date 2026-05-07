@@ -1,10 +1,12 @@
 #![allow(unused_imports)]
 use std::io::{self, Write};
-use std::env;
+use std::env::{self, args};
 use std::path::Path;
 use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
+
+static BUILTINS: &[&str] = &["echo", "type", "exit", "quit"];
 
 fn main() {
     loop {
@@ -26,22 +28,46 @@ fn main() {
         if command.is_empty(){
             continue;
         }
+        let parts: Vec<&str> = command.split_whitespace().collect();
+        let cmd = parts[0];
+        let args = &parts[1..];
 
         if command.starts_with("echo ") {
             println!("{}", &command[5..].trim());
         }else if command.starts_with("type ") {
             let arg = command[5..].trim();
             handle_cmd(arg);
-        }else {
+        } else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
+            if let Err(err) = exec(cmd, args) {
+                eprintln!("{}: {}", cmd, err);
+                continue;
+            }
+        } else {
             println!("{}: command not found", command);
         }
     }
 }
 
-fn handle_cmd(arg: &str) {
-    let builtins = ["echo", "type", "exit", "quit"];
+fn exec(cmd: &str, args:&[&str]) -> std::io::Result<()> {
+    if let Ok(path_var) = env::var("PATH") {
+        for path in env::split_paths(&path_var) {
+            let full_path = path.join(cmd);
 
-    if builtins.contains(&arg) {
+            if is_executable(&full_path) {
+                use std::process::Command;
+                Command::new(&full_path).args(args).status()?;
+                return Ok(()); // Stop after running the first match
+            }
+        }
+    }
+    println!("{}: command not found", cmd);
+    Ok(())
+}
+
+
+fn handle_cmd(arg: &str) {
+
+    if BUILTINS.contains(&arg) {
         println!("{} is a shell builtin", arg);
         return;
     }
