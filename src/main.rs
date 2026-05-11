@@ -1,6 +1,6 @@
 #![allow(unused_imports)]
 use std::io::{self, Write};
-use std::env::{self, args};
+use std::env::{self, args, current_dir};
 use std::path::Path;
 use std::fs;
 #[cfg(unix)]
@@ -47,6 +47,7 @@ fn main() {
         } else {
             println!("{}: command not found", command);
         }
+        pwd();
     }
 }
 
@@ -107,5 +108,12 @@ fn is_executable(path:&Path) -> bool{
     #[cfg(windows)]
     {
         return true;
+    }
+}
+
+fn pwd() {
+    match env::current_dir(){
+        Ok(path) => println!("{}", path.display()),
+        Err(e) => eprintln!("Error: {}", e)
     }
 }
