@@ -8,7 +8,7 @@ use std::os::unix::fs::PermissionsExt;
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
 
-static BUILTINS: &[&str] = &["echo", "type", "exit", "quit"];
+static BUILTINS: &[&str] = &["echo", "type", "exit", "quit","pwd"];
 
 fn main() {
     loop {
