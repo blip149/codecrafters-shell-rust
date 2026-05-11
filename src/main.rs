@@ -47,7 +47,7 @@ fn main() {
         } else {
             println!("{}: command not found", command);
         }
-        pwd();
+        // pwd();
     }
 }
 
