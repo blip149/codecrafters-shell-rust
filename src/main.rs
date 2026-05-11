@@ -127,7 +127,7 @@ fn cd(args: &[&str]) {
     
     let target: &str = args.get(0).map(|s| *s).unwrap_or(&home);
 
-    if let Err(_) = ev::set_current_dir(target) {
+    if let Err(_) = env::set_current_dir(target) {
         println!("{}: No such file or directory", target);
     }
 }
