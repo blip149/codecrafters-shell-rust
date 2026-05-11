@@ -39,7 +39,9 @@ fn main() {
         }else if command.starts_with("type ") {
             let arg = command[5..].trim();
             handle_cmd(arg);
-        } else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
+        }else if cmd == "pwd"{
+            pwd();
+        }else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
             if let Err(err) = exec(cmd, args) {
                 eprintln!("{}: {}", cmd, err);
                 continue;
