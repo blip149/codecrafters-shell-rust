@@ -123,11 +123,11 @@ fn pwd() {
 
 fn cd(args:&[&str]) {
     let default_path = env::var("HOME").unwrap_or_else(|_|"/".to_string());
-    let target = args.get(0).unwrap_or(&default_path.as_str);
+    let target = args.get(0).unwrap_or(&default_path.as_str());
 
     let new_path = Path::new(target);
 
     if let Err(e) = env::set_current_dir(new_path){
-        eprintl!("cd: {}", e);
+        eprintln!("cd: {}", e);
     }
 }
