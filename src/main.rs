@@ -35,10 +35,9 @@ fn main() {
         let args = &parts[1..];
 
         if command.starts_with("echo ") {
-            println!("{}", &command[5..].trim());
+            println!("{}", args);
         }else if command.starts_with("type ") {
-            let arg = command[5..].trim();
-            handle_cmd(arg);
+            handle_cmd(args);
         }else if cmd == "pwd"{
             pwd();
         }else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
@@ -124,8 +123,17 @@ fn pwd() {
 
 fn cd(args: &[&str]) {
     let home = env::var("HOME").unwrap_or_else(|_| "/".into());
-    
-    let target: &str = args.get(0).map(|s| *s).unwrap_or(&home);
+
+    let joined_path = args.join(" ");
+
+    let target = if joined_path.is_empty(){
+        &home
+    }else if (args == "~"){
+        &home
+    }else{
+        &joined_path
+    };
+
 
     if let Err(_) = env::set_current_dir(target) {
         println!("{}: No such file or directory", target);
