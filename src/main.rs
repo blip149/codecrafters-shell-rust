@@ -73,7 +73,7 @@ fn exec(cmd: &str, args:&[&str]) -> std::io::Result<()> {
 }
 
 
-fn handle_cmd(arg: &str) {
+fn handle_cmd(arg: &[&str]) {
 
     if BUILTINS.contains(&arg) {
         println!("{} is a shell builtin", arg);
@@ -128,7 +128,7 @@ fn cd(args: &[&str]) {
 
     let target = if joined_path.is_empty(){
         &home
-    }else if (args.to_str() == "~"){
+    }else if (args.get(0) == Some(&"~")){
         &home
     }else{
         &joined_path
