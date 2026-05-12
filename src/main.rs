@@ -128,7 +128,7 @@ fn cd(args: &[&str]) {
 
     let target = if joined_path.is_empty(){
         &home
-    }else if (args == "~"){
+    }else if (args.to_str() == "~"){
         &home
     }else{
         &joined_path
