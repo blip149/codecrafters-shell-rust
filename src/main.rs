@@ -37,7 +37,8 @@ fn main() {
         if command.starts_with("echo ") {
             println!("{}", args);
         }else if command.starts_with("type ") {
-            handle_cmd(args);
+            let arg = command[5..].trim();
+            handle_cmd(arg);
         }else if cmd == "pwd"{
             pwd();
         }else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
@@ -73,7 +74,7 @@ fn exec(cmd: &str, args:&[&str]) -> std::io::Result<()> {
 }
 
 
-fn handle_cmd(arg: &[&str]) {
+fn handle_cmd(arg: &str) {
 
     if BUILTINS.contains(&arg) {
         println!("{} is a shell builtin", arg);
