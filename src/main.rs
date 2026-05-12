@@ -35,7 +35,7 @@ fn main() {
         let args = &parts[1..];
 
         if command.starts_with("echo ") {
-            println!("{}", args);
+            println!("{}", command[5..].trim());
         }else if command.starts_with("type ") {
             let arg = command[5..].trim();
             handle_cmd(arg);
