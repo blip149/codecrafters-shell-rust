@@ -51,7 +51,7 @@ fn main() {
                 pwd();
             }
             "cd" =>{
-                cd(args);
+                cd(&args);
             }
             _ => {
                 if !BUILTINS.iter().any(|&b|cmd.starts_with(b)){
