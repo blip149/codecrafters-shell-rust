@@ -32,7 +32,7 @@ fn main() {
         }
 
         let tokens = tokenize(command);
-        if tokens.is_empty() { continue; }
+        tokens.iter().to_str();
 
         let cmd = &tokens[0];       
         let args = &tokens[1..]; 
