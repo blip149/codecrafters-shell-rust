@@ -38,7 +38,7 @@ fn main() {
 
         let tokenized = shell_words::split(command).unwrap();
         let cmd: &str = &tokenized[0];
-        let args:Vec<&Str> = tokenized[1..].iter().map(|s|s.as_str()).collect();
+        let args:Vec<&str> = tokenized[1..].iter().map(|s|s.as_str()).collect();
         
         match cmd{
             "echo" => {
