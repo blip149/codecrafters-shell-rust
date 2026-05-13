@@ -31,18 +31,21 @@ fn main() {
             continue;
         }
 
-        let tokens = tokenize(command);
-        tokens.iter().to_str();
+        // let tokens = tokenize(command);
 
-        let cmd = &tokens[0];       
-        let args = &tokens[1..]; 
+        // let cmd = &tokens[0];       
+        // let args = &tokens[1..]; 
+
+        let tokenized = shell_words::split(command).unwrap();
+        let cmd: &str = &tokenized[0];
+        let args:Vec<&Str> = tokenized[1..].iter().map(|s|s.as_str()).collect();
         
         match cmd{
             "echo" => {
-               println!("{}", args);
+               println!("{}", &args);
             }
             "type" => {
-                handle_cmd(args);
+                handle_cmd(&args);
             }
             "pwd" => {
                 pwd();
@@ -52,8 +55,8 @@ fn main() {
             }
             _ => {
                 if !BUILTINS.iter().any(|&b|cmd.starts_with(b)){
-                    if let Err(e) = exec(cmd, args){
-                        eprintln!("{}: {}", cmd, err);
+                    if let Err(e) = exec(cmd, &args){
+                        eprintln!("{}: {}", cmd, e);
                         continue;
                     }
                 }else{
@@ -82,28 +85,28 @@ fn main() {
     }
 }
 
-fn tokenize(cmd: &str) -> Vec<String> {
-    let mut tokens = Vec::new();
-    let mut current_token = String::new();
-    let mut in_quotes = false;
+// fn tokenize(cmd: &str) -> Vec<&str> {
+//     let mut tokens = Vec::new();
+//     let mut current_token = String::new();
+//     let mut in_quotes = false;
 
-    for c in cmd.chars() {
-        match c {
-            '"' => in_quotes = !in_quotes,
-            ' ' if !in_quotes => {        
-                if !current_token.is_empty() {
-                    tokens.push(current_token.clone());
-                    current_token.clear();
-                }
-            }
-            _ => current_token.push(c),  
-        }
-    }
-    if !current_token.is_empty() {
-        tokens.push(current_token);
-    }
-    tokens
-}
+//     for c in cmd.chars() {
+//         match c {
+//             '"' => in_quotes = !in_quotes,
+//             ' ' if !in_quotes => {        
+//                 if !current_token.is_empty() {
+//                     tokens.push(current_token.clone());
+//                     current_token.clear();
+//                 }
+//             }
+//             _ => current_token.push(c),  
+//         }
+//     }
+//     if !current_token.is_empty() {
+//         tokens.push(current_token);
+//     }
+//     tokens
+// }
 
 fn exec(cmd: &str, args:&[&str]) -> std::io::Result<()> {
     if let Ok(path_var) = env::var("PATH") {
@@ -180,7 +183,7 @@ fn cd(args: &[&str]) {
 
     let target = if joined_path.is_empty(){
         &home
-    }else if (args.get(0) == Some(&"~")){
+    }else if args.get(0) == Some(&"~"){
         &home
     }else{
         &joined_path
