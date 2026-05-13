@@ -89,7 +89,7 @@ fn tokenize(cmd: &str) -> Vec<String> {
 
     for c in cmd.chars() {
         match c {
-            "'" => in_quotes = !in_quotes,
+            '"' => in_quotes = !in_quotes,
             ' ' if !in_quotes => {        
                 if !current_token.is_empty() {
                     tokens.push(current_token.clone());
