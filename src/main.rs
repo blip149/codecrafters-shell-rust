@@ -30,28 +30,79 @@ fn main() {
         if command.is_empty(){
             continue;
         }
-        let parts: Vec<&str> = command.split_whitespace().collect();
-        let cmd = parts[0];
-        let args = &parts[1..];
 
-        if command.starts_with("echo ") {
-            println!("{}", command[5..].trim());
-        }else if command.starts_with("type ") {
-            let arg = command[5..].trim();
-            handle_cmd(arg);
-        }else if cmd == "pwd"{
-            pwd();
-        }else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
-            if let Err(err) = exec(cmd, args) {
-                eprintln!("{}: {}", cmd, err);
-                continue;
+        let tokens = tokenize(command);
+        if tokens.is_empty() { continue; }
+
+        let cmd = &tokens[0];       
+        let args = &tokens[1..]; 
+        
+        match cmd{
+            "echo" => {
+               println!("{}", args);
             }
-        }else if cmd.starts_with("cd"){
-            cd(args);
-        } else {
-            println!("{}: command not found", command);
+            "type" => {
+                handle_cmd(args);
+            }
+            "pwd" => {
+                pwd();
+            }
+            "cd" =>{
+                cd(args);
+            }
+            _ => {
+                if !BUILTINS.iter().any(|&b|cmd.starts_with(b)){
+                    if let Err(e) = exec(cmd, args){
+                        eprintln!("{}: {}", cmd, err);
+                        continue;
+                    }
+                }else{
+                    println!("{}: command not found", command);
+                }
+            }
+        }
+
+
+        // if command.starts_with("echo ") {
+        //     println!("{}", args);
+        // }else if command.starts_with("type ") {
+        //     handle_cmd(args);
+        // }else if cmd == "pwd"{
+        //     pwd();
+        // }else if !BUILTINS.iter().any(|&b| cmd.starts_with(b)) {
+        //     if let Err(err) = exec(cmd, args) {
+        //         eprintln!("{}: {}", cmd, err);
+        //         continue;
+        //     }
+        // }else if cmd.starts_with("cd"){
+        //     cd(args);
+        // } else {
+        //     println!("{}: command not found", command);
+        // }
+    }
+}
+
+fn tokenize(cmd: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut current_token = String::new();
+    let mut in_quotes = false;
+
+    for c in cmd.chars() {
+        match c {
+            "'" => in_quotes = !in_quotes,
+            ' ' if !in_quotes => {        
+                if !current_token.is_empty() {
+                    tokens.push(current_token.clone());
+                    current_token.clear();
+                }
+            }
+            _ => current_token.push(c),  
         }
     }
+    if !current_token.is_empty() {
+        tokens.push(current_token);
+    }
+    tokens
 }
 
 fn exec(cmd: &str, args:&[&str]) -> std::io::Result<()> {
