@@ -42,10 +42,15 @@ fn main() {
         
         match cmd{
             "echo" => {
-               println!("{}", &args);
+               println!("{}", &args.join(" "));
             }
             "type" => {
-                handle_cmd(&args);
+                if let Some(first_arg) = args.first(){
+                    handle_cmd(first_arg);
+                }else{
+                    eprintln!("missing operand");
+                }
+                
             }
             "pwd" => {
                 pwd();
