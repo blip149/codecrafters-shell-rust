@@ -9,8 +9,7 @@ use std::os::unix::fs::PermissionsExt;
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
 
-
-use codecrafters-shell-rust::Builtin;
+use crate::builtin::Builtins;
 
 pub struct Command<'a> {
     pub cmd: &'a str,
