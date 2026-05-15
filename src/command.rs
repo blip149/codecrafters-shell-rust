@@ -10,7 +10,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 
 
-mod builtin;
+use codecrafters-shell-rust::Builtin;
 
 pub struct Command<'a> {
     pub cmd: &'a str,
@@ -55,7 +55,7 @@ impl<'a> Command<'a> {
                 builtin::Builtins::Pwd => {
                     match env::current_dir() {
                         Ok(path) => println!("{}", path.display()),
-                        Err(e) => eprintln!("{}". e),
+                        Err(e) => eprintln!("{}", e),
                     }
                 }
                 builtin::Builtins::Cd => {
