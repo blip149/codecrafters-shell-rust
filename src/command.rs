@@ -55,7 +55,7 @@ impl<'a> Command<'a> {
                 builtin::Builtins::Pwd => {
                     match env::current_dir() {
                         Ok(path) => println!("{}", path.display()),
-                        Err(e) => eprintln!(e),
+                        Err(e) => eprintln!("{}". e),
                     }
                 }
                 builtin::Builtins::Cd => {

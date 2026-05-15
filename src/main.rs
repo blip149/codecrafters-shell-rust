@@ -1,8 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
 
-
-mod builtin;
 mod command;
 
 fn main() {
@@ -30,7 +28,7 @@ fn main() {
         let cmd: &str = &tokenized[0];
         let args:Vec<&str> = tokenized[1..].iter().map(|s|s.as_str()).collect();
 
-        let command = command::Command{cmd, args};
+        let command = command::Command{cmd, &args};
 
     }
 }

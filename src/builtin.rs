@@ -1,4 +1,4 @@
-pub enum Builtins{
+pub(crate) enum Builtins{
     Echo,
     Type,
     Exit,
