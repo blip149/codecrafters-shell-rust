@@ -17,10 +17,6 @@ fn main() {
         }
 
         let raw_command = input.trim();
-
-        if raw_command == "exit" || raw_command == "quit" {
-            break;
-        }
         if raw_command.is_empty(){
             continue;
         } 
@@ -30,6 +26,15 @@ fn main() {
         let args:Vec<&str> = tokenized[1..].iter().map(|s|s.as_str()).collect();
 
         let command = command::Command{cmd, args:&args};
+
+        match command.handle_cmd() {
+            Ok(should_continue) => {
+                if !should_continue{
+                    break;
+                }
+            }
+            Err(e) => eprintln!("{}", e)
+        }
 
     }
 }

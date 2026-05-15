@@ -19,20 +19,20 @@ pub struct Command<'a> {
 impl<'a> Command<'a> {
     pub fn handle_cmd(&self) -> Result<bool, Box<dyn Error>> {
         let builtin_cmd = match self.cmd {
-            "echo" => Some(builtin::Builtins::Echo),
-            "type" => Some(builtin::Builtins::Type),
-            "pwd" => Some(builtin::Builtins::Pwd),
-            "exit" => Some(builtin::Builtins::Exit),
-            "cd" => Some(builtin::Builtins::Cd),
+            "echo" => Some(Builtins::Echo),
+            "type" => Some(Builtins::Type),
+            "pwd" => Some(Builtins::Pwd),
+            "exit" => Some(Builtins::Exit),
+            "cd" => Some(Builtins::Cd),
             _ => None,
         };
 
         if let Some(built) = builtin_cmd {
             match built {
-                builtin::Builtins::Echo => {
+                Builtins::Echo => {
                     println!("{}", self.args.join(" "));
                 }
-                builtin::Builtins::Type => {
+                Builtins::Type => {
                     if let Some(arg) = self.args.get(0) {
                         match *arg {
                             "echo" | "type" | "pwd" | "exit" | "cd" => {
@@ -48,16 +48,16 @@ impl<'a> Command<'a> {
                         }
                     }
                 }
-                builtin::Builtins::Exit => {
+                Builtins::Exit => {
                     return Ok(false);
                 }
-                builtin::Builtins::Pwd => {
+                Builtins::Pwd => {
                     match env::current_dir() {
                         Ok(path) => println!("{}", path.display()),
                         Err(e) => eprintln!("{}", e),
                     }
                 }
-                builtin::Builtins::Cd => {
+                Builtins::Cd => {
                     let home = env::var("HOME").unwrap_or_else(|_| "/".to_string());
                     let target = if self.args.is_empty() || self.args[0] == "~" {
                         &home
