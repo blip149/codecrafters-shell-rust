@@ -1,3 +1,6 @@
+#[allow(unused_imports)]
+use std::io::{self, Write};
+
 
 mod builtin;
 mod command;
@@ -16,7 +19,7 @@ fn main() {
 
         let raw_command = input.trim();
 
-        if raw_command == "exit" || command == "quit" {
+        if raw_command == "exit" || raw_command == "quit" {
             break;
         }
         if raw_command.is_empty(){
